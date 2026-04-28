@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  AURA HAIR CARE  -  Admin Portal
+  File:  admin.html
+  ----------------------------------------------------------------------------
+  Restricted page – only users with role === "admin" reach it.
+  Aura.boot('admin') verifies role and kicks out anyone else.
+
+  Modules on this page:
+
+    1. KPI Strip            : total users, total products, pending requests, fleet alerts
+    2. Product Request Inbox: approve / reject form  =>  promotes to Products collection
+    3. Dyson Fleet Monitor  : every user's tool with the warning logic
+                                (Yellow <= 50%, Red <= 20%)
+    4. Hair Analytics       : Chart.js bar chart of users-per-hair-type
+    5. Aura Wisdom Editor   : create / edit / delete tips (Vitamin D, B12, etc.)
+    6. Catalog Manager      : add new "Aura Approved" products + store URLs
+  ============================================================================
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aura | Admin Portal</title>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23E91E63'/%3E%3Ctext x='50' y='62' font-size='40' text-anchor='middle' fill='white' font-family='serif'%3EA%3C/text%3E%3C/svg%3E" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        aura: {
+                            pink:   '#F8C8DC',
+                            blush:  '#FCE4EC',
+                            rose:   '#E91E63',
+                            cream:  '#FFF8FB',
+                            charcoal:'#3D2C2E'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans:  ['"Inter"', '"Segoe UI"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js for hair-type analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body data-page="admin" class="min-h-screen bg-aura-cream font-sans text-aura-charcoal">
+
+    <!-- ============= ADMIN TOP BAR ============= -->
+    <header class="aura-nav">
+        <div class="flex items-center gap-3">
+            <img src="assets/images/AuraLogo.png" alt="Aura logo" class="aura-logo aura-logo-sm" />
+            <div class="leading-tight">
+                <h1 class="font-serif text-lg font-bold text-aura-rose">Aura · Admin</h1>
+                <p class="text-[10px] tracking-widest text-aura-charcoal/60 uppercase">Editorial Console</p>
+            </div>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+            <a href="#kpi"      class="hover:text-aura-rose transition">Overview</a>
+            <a href="#requests" class="hover:text-aura-rose transition">Requests</a>
+            <a href="#fleet"    class="hover:text-aura-rose transition">Dyson Fleet</a>
+            <a href="#chart"    class="hover:text-aura-rose transition">Analytics</a>
+            <a href="#wisdom"   class="hover:text-aura-rose transition">Wisdom</a>
+            <a href="#catalog"  class="hover:text-aura-rose transition">Catalog</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+            <span id="navUserName" class="text-sm font-medium hidden sm:inline">—</span>
+            <button onclick="Aura.logout()" class="aura-btn-ghost">Logout</button>
+        </div>
+    </header>
+
+    <!-- ============= 1. KPI STRIP ============= -->
+    <section id="kpi" class="max-w-7xl mx-auto px-6 pt-10 pb-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="kpi-card">
+                <p class="kpi-label">Total Users</p>
+                <p id="kpiUsers" class="kpi-value">0</p>
+                <p class="kpi-sub">Aura community size</p>
+            </div>
+            <div class="kpi-card">
+                <p class="kpi-label">Approved Products</p>
+                <p id="kpiProducts" class="kpi-value">0</p>
+                <p class="kpi-sub">Closed database</p>
+            </div>
+            <div class="kpi-card">
+                <p class="kpi-label">Pending Requests</p>
+                <p id="kpiPending" class="kpi-value">0</p>
+                <p class="kpi-sub">Awaiting your review</p>
+            </div>
+            <div class="kpi-card kpi-card-alert">
+                <p class="kpi-label">Critical Tools</p>
+                <p id="kpiCritical" class="kpi-value">0</p>
+                <p class="kpi-sub">Filter ≤ 20% (urgent)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============= 2. PRODUCT REQUEST INBOX ============= -->
+    <section id="requests" class="max-w-7xl mx-auto px-6 py-8">
+        <div class="flex items-end justify-between mb-4">
+            <div>
+                <h3 class="font-serif text-2xl font-bold">Product Request Inbox</h3>
+                <p class="text-sm text-aura-charcoal/60">
+                    Approve to publish into the Aura Approved database, or reject with a reason.
+                </p>
+            </div>
+            <div class="flex gap-2">
+                <button class="filter-chip filter-chip-active" data-req-filter="pending">Pending</button>
+                <button class="filter-chip" data-req-filter="approved">Approved</button>
+                <button class="filter-chip" data-req-filter="rejected">Rejected</button>
+                <button class="filter-chip" data-req-filter="all">All</button>
+            </div>
+        </div>
+
+        <div class="aura-card overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-aura-blush/60 text-left">
+                    <tr>
+                        <th class="px-4 py-3">Product</th>
+                        <th class="px-4 py-3">Brand</th>
+                        <th class="px-4 py-3">Category</th>
+                        <th class="px-4 py-3">Reason</th>
+                        <th class="px-4 py-3">Submitted by</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="requestsTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ============= 3. DYSON FLEET MONITOR ============= -->
+    <section id="fleet" class="max-w-7xl mx-auto px-6 py-8">
+        <div class="flex items-end justify-between mb-4">
+            <div>
+                <h3 class="font-serif text-2xl font-bold">Dyson Fleet Monitor</h3>
+                <p class="text-sm text-aura-charcoal/60">
+                    Every Dyson tool a user has registered. Yellow = needs attention,
+                    Red = urgent maintenance.
+                </p>
+            </div>
+            <div class="flex gap-2 text-xs">
+                <span class="legend-dot bg-emerald-400"></span> Healthy
+                <span class="legend-dot bg-amber-400"></span> Yellow ≤ 50%
+                <span class="legend-dot bg-rose-500"></span> Red ≤ 20%
+            </div>
+        </div>
+
+        <div id="fleetGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ============= 4. HAIR ANALYTICS CHART ============= -->
+    <section id="chart" class="max-w-7xl mx-auto px-6 py-8">
+        <div class="aura-card p-8">
+            <div class="grid lg:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold">Hair Type Distribution</h3>
+                    <p class="text-sm text-aura-charcoal/60 mt-1">
+                        Live snapshot of every user's saved hair type. This drives our
+                        editorial decisions about which products to source next.
+                    </p>
+                    <ul id="adminAnalyticsLegend" class="mt-6 space-y-2 text-sm"></ul>
+                </div>
+                <div class="relative h-64">
+                    <canvas id="adminHairChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============= 5. AURA WISDOM EDITOR ============= -->
+    <section id="wisdom" class="max-w-7xl mx-auto px-6 py-8">
+        <div class="grid lg:grid-cols-3 gap-6">
+
+            <!-- Editor form -->
+            <div class="aura-card p-6 lg:col-span-1">
+                <h3 class="font-serif text-2xl font-bold">Aura Wisdom Editor</h3>
+                <p class="text-sm text-aura-charcoal/60 mb-5">
+                    Publish health tips (Vitamins, scalp care, internal habits).
+                </p>
+
+                <form id="wisdomForm" class="space-y-4" onsubmit="return Aura.saveWisdom(event)">
+                    <input type="hidden" name="id" />
+                    <label class="aura-field">
+                        <span>Title *</span>
+                        <input name="title" required maxlength="60" placeholder="e.g. Vitamin D Power" />
+                    </label>
+                    <label class="aura-field">
+                        <span>Icon (emoji)</span>
+                        <input name="icon" maxlength="4" value="🌿" />
+                    </label>
+                    <label class="aura-field">
+                        <span>Tip body *</span>
+                        <textarea name="content" required rows="4" maxlength="280"
+                                  placeholder="Vitamin D supports the hair follicle cycle..."></textarea>
+                    </label>
+                    <div class="flex gap-2">
+                        <button type="submit" class="aura-btn-primary flex-1">Save tip</button>
+                        <button type="button" onclick="Aura.resetWisdomForm()" class="aura-btn-ghost">Reset</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Existing wisdom list -->
+            <div id="wisdomList" class="lg:col-span-2 grid md:grid-cols-2 gap-4 content-start"></div>
+        </div>
+    </section>
+
+    <!-- ============= 6. CATALOG MANAGER ============= -->
+    <section id="catalog" class="max-w-7xl mx-auto px-6 py-8">
+        <div class="grid lg:grid-cols-3 gap-6">
+
+            <!-- Add product form -->
+            <div class="aura-card p-6 lg:col-span-1">
+                <h3 class="font-serif text-2xl font-bold">Add Aura Approved Product</h3>
+                <p class="text-sm text-aura-charcoal/60 mb-5">
+                    Add directly into the closed database (skips request inbox).
+                </p>
+
+                <form id="catalogForm" class="space-y-4" onsubmit="return Aura.addCatalogProduct(event)">
+                    <label class="aura-field">
+                        <span>Product name *</span>
+                        <input name="name" required maxlength="80" />
+                    </label>
+                    <label class="aura-field">
+                        <span>Brand *</span>
+                        <input name="brand" required maxlength="40" />
+                    </label>
+                    <label class="aura-field">
+                        <span>Category</span>
+                        <select name="category">
+                            <option value="shampoo">Shampoo</option>
+                            <option value="mask">Mask / Treatment</option>
+                            <option value="serum">Serum / Oil</option>
+                            <option value="heat">Heat Protectant</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </label>
+                    <div>
+                        <p class="text-sm font-medium mb-2">Suitable for hair types</p>
+                        <div class="flex gap-3 flex-wrap">
+                            <label class="hair-radio flex-1">
+                                <input type="checkbox" name="hairTypes" value="straight" />
+                                <div class="hair-radio-box">Straight</div>
+                            </label>
+                            <label class="hair-radio flex-1">
+                                <input type="checkbox" name="hairTypes" value="wavy" />
+                                <div class="hair-radio-box">Wavy</div>
+                            </label>
+                            <label class="hair-radio flex-1">
+                                <input type="checkbox" name="hairTypes" value="curly" />
+                                <div class="hair-radio-box">Curly</div>
+                            </label>
+                        </div>
+                    </div>
+                    <!--
+                        Editorial note shown directly on the product card in the
+                        catalog ("tip" field in Firestore). Keeps the catalog
+                        feeling curated, not commodity-listed.
+                    -->
+                    <label class="aura-field">
+                        <span>Product Description &amp; Benefits</span>
+                        <textarea name="description"
+                                  rows="3"
+                                  maxlength="280"
+                                  placeholder="Why this product is great — how it pairs with the Dyson Airwrap / Airstrait, key benefits, application tip..."></textarea>
+                    </label>
+                    <label class="aura-field">
+                        <span>Price (USD)</span>
+                        <input name="price" type="number" min="1" max="999" value="29" />
+                    </label>
+                    <label class="aura-field">
+                        <span>Where to buy (URL) *</span>
+                        <input name="storeUrl" type="url" required placeholder="https://store.brand.com/..." />
+                    </label>
+                    <button type="submit" class="aura-btn-primary w-full">Publish product</button>
+                </form>
+            </div>
+
+            <!-- Catalog table -->
+            <div class="lg:col-span-2 aura-card overflow-hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-aura-blush/60 text-left">
+                        <tr>
+                            <th class="px-4 py-3">Product</th>
+                            <th class="px-4 py-3">Brand</th>
+                            <th class="px-4 py-3">Category</th>
+                            <th class="px-4 py-3">Hair</th>
+                            <th class="px-4 py-3">Price</th>
+                            <th class="px-4 py-3">Store</th>
+                            <th class="px-4 py-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="catalogTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-10 text-center text-xs text-aura-charcoal/60">
+        <p>© 2026 Aura Hair Care. Admin Portal.</p>
+    </footer>
+
+    <div id="toastRoot" class="fixed bottom-6 right-6 space-y-2 z-50"></div>
+
+    <!-- Shared logic – ES module (Firebase v9 SDK imports inside) -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>

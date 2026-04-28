@@ -1,0 +1,965 @@
+/* ============================================================================
+   AURA HAIR CARE  -  Custom Stylesheet  (styles.css)
+   ----------------------------------------------------------------------------
+   Tailwind CSS handles 90% of utility styling (spacing, flex, color tokens),
+   while this file adds the brand-specific touches Tailwind alone can't:
+
+      * Subtle pink radial glow on the body
+      * Glassy "aura-card" surface with luxury shadow
+      * Custom form fields with pink focus ring
+      * Hair-type radio cards (selected state)
+      * Dyson health bars with the warning color logic
+      * Logo & character placeholder slots ready for final art
+      * Toast pop-ups, KPI strip, table rows, and more.
+
+   Color palette (baby pink + white luxury):
+      --pink   #F8C8DC   (primary)
+      --blush  #FCE4EC   (light surface)
+      --rose   #E91E63   (accent / CTA)
+      --cream  #FFF8FB   (page background)
+      --char   #3D2C2E   (warm dark text)
+   ============================================================================ */
+
+:root {
+    --aura-pink:   #F8C8DC;
+    --aura-blush:  #FCE4EC;
+    --aura-rose:   #E91E63;
+    --aura-cream:  #FFF8FB;
+    --aura-char:   #3D2C2E;
+    --shadow-soft: 0 8px 30px -10px rgba(233, 30, 99, 0.15);
+    --shadow-glow: 0 0 0 4px rgba(248, 200, 220, 0.35);
+}
+
+/* ----------------------------------------------------------------------------
+   Body radial glow -- keeps the page feeling "lit from within"
+---------------------------------------------------------------------------- */
+.aura-bg-glow {
+    background:
+        radial-gradient(ellipse at top right, rgba(248,200,220,0.55) 0%, transparent 55%),
+        radial-gradient(ellipse at bottom left, rgba(252,228,236,0.7) 0%, transparent 60%),
+        var(--aura-cream);
+}
+
+/* ----------------------------------------------------------------------------
+   Global elegance -- font smoothing, link defaults
+---------------------------------------------------------------------------- */
+html { scroll-behavior: smooth; }
+body { -webkit-font-smoothing: antialiased; }
+
+/* ----------------------------------------------------------------------------
+   Sticky luxury nav bar (used on dashboard & admin)
+---------------------------------------------------------------------------- */
+.aura-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    background: rgba(255, 248, 251, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(248, 200, 220, 0.5);
+}
+
+/* ----------------------------------------------------------------------------
+   Card surface used everywhere (forms, KPIs, panels)
+---------------------------------------------------------------------------- */
+.aura-card {
+    background: #ffffff;
+    border-radius: 1.25rem;
+    border: 1px solid rgba(248, 200, 220, 0.55);
+    box-shadow: var(--shadow-soft);
+}
+
+/* ----------------------------------------------------------------------------
+   Buttons
+---------------------------------------------------------------------------- */
+.aura-btn-primary {
+    background: linear-gradient(135deg, #F48FB1 0%, var(--aura-rose) 100%);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 9999px;
+    padding: 0.7rem 1.5rem;
+    box-shadow: 0 6px 20px -8px var(--aura-rose);
+    transition: transform .15s ease, box-shadow .15s ease, opacity .15s;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+}
+.aura-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px -8px var(--aura-rose);
+}
+.aura-btn-primary:active { transform: translateY(0); }
+.aura-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.aura-btn-ghost {
+    background: rgba(248, 200, 220, 0.25);
+    color: var(--aura-rose);
+    border: 1px solid rgba(248, 200, 220, 0.6);
+    border-radius: 9999px;
+    padding: 0.45rem 1.1rem;
+    font-weight: 500;
+    font-size: 0.85rem;
+    transition: background .15s;
+}
+.aura-btn-ghost:hover {
+    background: rgba(248, 200, 220, 0.5);
+}
+
+.aura-btn-success {
+    background: #10B981;
+    color: white;
+    border-radius: 9999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.aura-btn-success:hover { background: #059669; }
+
+.aura-btn-danger {
+    background: #F43F5E;
+    color: white;
+    border-radius: 9999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.aura-btn-danger:hover { background: #E11D48; }
+
+/* ----------------------------------------------------------------------------
+   Form fields  --  pink focus ring + soft borders
+---------------------------------------------------------------------------- */
+.aura-field {
+    display: block;
+}
+.aura-field > span {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-bottom: 0.35rem;
+    color: rgba(61, 44, 46, 0.85);
+}
+.aura-field input,
+.aura-field select,
+.aura-field textarea {
+    width: 100%;
+    border: 1px solid rgba(248, 200, 220, 0.7);
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--aura-char);
+    transition: border-color .15s, box-shadow .15s;
+}
+.aura-field input:focus,
+.aura-field select:focus,
+.aura-field textarea:focus {
+    outline: none;
+    border-color: var(--aura-rose);
+    box-shadow: var(--shadow-glow);
+}
+.aura-field textarea {
+    resize: vertical;
+    min-height: 84px;
+}
+
+/* ----------------------------------------------------------------------------
+   Auth tab switch (Sign In / Sign Up)
+---------------------------------------------------------------------------- */
+.auth-tab {
+    flex: 1;
+    padding: 0.85rem 0;
+    font-weight: 600;
+    color: rgba(61, 44, 46, 0.5);
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+}
+.auth-tab:hover { color: var(--aura-rose); }
+.auth-tab-active {
+    color: var(--aura-rose);
+    border-bottom-color: var(--aura-rose);
+}
+
+/* ----------------------------------------------------------------------------
+   Aura logo  (real <img> from assets/images/AuraLogo.png)
+   ----------------------------------------------------------------------------
+   The original rule forced a square crop, which squished the wider Aura
+   wordmark. We now anchor the image by its HEIGHT and let WIDTH be auto so
+   the original aspect ratio is preserved. object-fit: contain keeps the full
+   logo visible (never cropped). A soft rounded-rectangle frame replaces the
+   forced circle. Cursor is `zoom-in` to hint at the lightbox interaction.
+---------------------------------------------------------------------------- */
+.aura-logo {
+    width: auto;
+    height: 68px;
+    max-width: 180px;
+    object-fit: contain;
+    background: white;
+    padding: 4px 10px;
+    border-radius: 14px;
+    box-shadow: 0 8px 18px -6px rgba(233, 30, 99, 0.45);
+    border: 1.5px solid rgba(248, 200, 220, 0.6);
+    transition: transform .2s, box-shadow .2s;
+    cursor: zoom-in;
+}
+.aura-logo:hover {
+    transform: scale(1.04);
+    box-shadow: 0 12px 22px -6px rgba(233, 30, 99, 0.5);
+}
+/* Compact variant used in dashboard / admin headers */
+.aura-logo-sm {
+    height: 48px;
+    max-width: 130px;
+    padding: 3px 8px;
+    border-radius: 12px;
+}
+
+/* ----------------------------------------------------------------------------
+   AI Character cards (3 hair types)
+---------------------------------------------------------------------------- */
+.character-card {
+    text-align: center;
+    padding: 0.75rem;
+    border-radius: 1rem;
+    background: rgba(255,255,255,0.65);
+    border: 1px dashed rgba(233,30,99,0.3);
+    transition: transform .15s, box-shadow .15s;
+}
+.character-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+}
+.character-art {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 0.85rem;
+    background: linear-gradient(160deg, var(--aura-blush), white);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-shadow: 0 6px 18px -10px rgba(233, 30, 99, 0.3);
+}
+/* Real photo fills the slot edge-to-edge while preserving aspect ratio */
+.character-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: inherit;
+    transition: transform .25s ease;
+    cursor: zoom-in;
+}
+.character-card:hover .character-img { transform: scale(1.04); }
+
+/* ----------------------------------------------------------------------------
+   Image Lightbox
+   ----------------------------------------------------------------------------
+   A single fixed overlay sits at the bottom of <body>. It is normally hidden
+   (display:none). When a .aura-logo or .character-img is clicked, JS sets
+   the inner <img>'s src + alt and toggles `.is-open` on the backdrop, which
+   reveals the overlay and animates the image in. Clicking ANYWHERE on the
+   backdrop closes it (cursor:zoom-out makes the affordance obvious).
+---------------------------------------------------------------------------- */
+.aura-lightbox-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 8, 24, 0.55);
+    backdrop-filter: blur(14px) saturate(115%);
+    -webkit-backdrop-filter: blur(14px) saturate(115%);
+    display: none;
+    place-items: center;
+    z-index: 9999;
+    cursor: zoom-out;
+    animation: auraLightboxFadeIn 0.25s ease both;
+    padding: 1.5rem;
+}
+.aura-lightbox-backdrop.is-open { display: grid; }
+.aura-lightbox-img {
+    max-width: min(92vw, 720px);
+    max-height: 88vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    background: white;
+    padding: 0.65rem;
+    border-radius: 1.4rem;
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.55),
+                0 0 0 1px rgba(248, 200, 220, 0.7);
+    animation: auraLightboxZoomIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    cursor: default;
+}
+.aura-lightbox-hint {
+    position: absolute;
+    bottom: 1.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+    animation: auraLightboxFadeIn 0.6s ease 0.15s both;
+}
+@keyframes auraLightboxFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes auraLightboxZoomIn {
+    from { transform: scale(0.86); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+}
+.character-label {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--aura-rose);
+}
+
+/* ----------------------------------------------------------------------------
+   Hair type radio buttons  &  Dyson tool checkboxes (auth + admin)
+---------------------------------------------------------------------------- */
+.hair-radio {
+    cursor: pointer;
+    display: block;
+}
+.hair-radio input { display: none; }
+.hair-radio-box {
+    border: 1.5px solid rgba(248,200,220,0.75);
+    background: rgba(255,255,255,0.7);
+    border-radius: 0.85rem;
+    padding: 0.7rem 0.5rem;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all .15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+.hair-radio:hover .hair-radio-box {
+    border-color: var(--aura-rose);
+}
+.hair-radio input:checked + .hair-radio-box {
+    background: linear-gradient(135deg, var(--aura-blush), rgba(248,200,220,0.9));
+    border-color: var(--aura-rose);
+    color: var(--aura-rose);
+    box-shadow: var(--shadow-glow);
+}
+
+/* Tool ownership chips on the auth page */
+.tool-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: white;
+    border: 1px solid rgba(248,200,220,0.65);
+    border-radius: 9999px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--aura-char);
+}
+.tool-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--aura-rose);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(233,30,99,0.15);
+}
+
+/* ----------------------------------------------------------------------------
+   Filter chips (catalog filters, request status filters)
+---------------------------------------------------------------------------- */
+.filter-chip {
+    border: 1px solid rgba(248,200,220,0.7);
+    background: white;
+    border-radius: 9999px;
+    padding: 0.35rem 0.95rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--aura-char);
+    transition: all .15s;
+    cursor: pointer;
+}
+.filter-chip:hover { border-color: var(--aura-rose); color: var(--aura-rose); }
+.filter-chip-active {
+    background: var(--aura-rose);
+    color: white;
+    border-color: var(--aura-rose);
+}
+
+/* ----------------------------------------------------------------------------
+   Dyson tool health card
+---------------------------------------------------------------------------- */
+.dyson-card {
+    position: relative;
+    border-radius: 1rem;
+    padding: 1.25rem 1.4rem;
+    background: white;
+    border: 1px solid rgba(248,200,220,0.55);
+    box-shadow: var(--shadow-soft);
+}
+.dyson-card.alert-yellow { border-color: #FBBF24; background: linear-gradient(135deg, #FFFBEB, white); }
+.dyson-card.alert-red    { border-color: #F43F5E; background: linear-gradient(135deg, #FEF2F2, white); animation: alertPulse 1.6s ease-in-out infinite; }
+
+@keyframes alertPulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.0); }
+    50%     { box-shadow: 0 0 0 6px rgba(244,63,94,0.18); }
+}
+
+.health-bar {
+    height: 0.65rem;
+    background: rgba(248,200,220,0.45);
+    border-radius: 9999px;
+    overflow: hidden;
+    margin-top: 0.6rem;
+}
+.health-bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    transition: width .8s cubic-bezier(.4,0,.2,1), background .2s;
+}
+.health-bar-fill.healthy { background: linear-gradient(90deg, #34D399, #10B981); }
+.health-bar-fill.yellow  { background: linear-gradient(90deg, #FBBF24, #F59E0B); }
+.health-bar-fill.red     { background: linear-gradient(90deg, #F87171, #EF4444); }
+
+.health-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 0.4rem;
+}
+.health-pct {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+.health-pct.healthy { color: #10B981; }
+.health-pct.yellow  { color: #D97706; }
+.health-pct.red     { color: #E11D48; }
+
+.alert-banner {
+    margin-top: 0.7rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+.alert-banner.yellow { background: #FEF3C7; color: #92400E; }
+.alert-banner.red    { background: #FFE4E6; color: #9F1239; }
+
+/* ----------------------------------------------------------------------------
+   Product card  &  catalog grid
+---------------------------------------------------------------------------- */
+.product-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: white;
+    border: 1px solid rgba(248,200,220,0.5);
+    box-shadow: var(--shadow-soft);
+    transition: transform .2s, box-shadow .2s;
+}
+.product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 35px -15px rgba(233,30,99,0.25);
+}
+/*
+   Uniform product image slot.
+   ---------------------------
+   Strict 1:1 (square) aspect ratio + solid white background + 1rem padding
+   ensures every Flutter packshot — bottle, jar, sachet, you name it — looks
+   perfectly centered and identically sized in the catalog grid.
+*/
+.product-image-slot {
+    aspect-ratio: 1 / 1;
+    background: #ffffff;
+    padding: 1rem;
+    display: grid;
+    place-items: center;
+    border-bottom: 1px solid rgba(248, 200, 220, 0.5);
+    position: relative;
+    overflow: hidden;
+}
+/* Brand-letter fallback shown when the image is missing / fails to load */
+.product-image-slot .image-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: rgba(233, 30, 99, 0.45);
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    z-index: 0;
+    background: linear-gradient(160deg, var(--aura-blush), white);
+}
+/* Real product photo (loaded from assets/images/...) — contain so the
+   entire packshot is visible, never cropped. Padding lives on the slot,
+   so the img itself simply fills the inner box. */
+.product-image-slot img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform .2s ease;
+}
+.product-card:hover .product-image-slot img { transform: scale(1.05); }
+.product-body { padding: 1rem 1.1rem; flex-grow: 1; display: flex; flex-direction: column; gap: 0.45rem; }
+.product-brand { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--aura-rose); font-weight: 600; }
+.product-name  { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
+.product-meta  { display: flex; gap: 0.4rem; flex-wrap: wrap; font-size: 0.7rem; }
+.tag {
+    background: rgba(248,200,220,0.4);
+    color: var(--aura-rose);
+    padding: 0.18rem 0.55rem;
+    border-radius: 9999px;
+    font-weight: 500;
+}
+.product-footer {
+    padding: 0.85rem 1.1rem 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-top: 1px solid rgba(248,200,220,0.5);
+}
+/* Legacy slot kept for backwards compatibility */
+.product-price { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.1rem; }
+
+/*
+    Luxury price tier label.
+    Replaces the cheap "$$$" symbols. Small, uppercase, wide letter spacing
+    and a muted slate-gray colour — reads like a magazine pull-quote.
+*/
+.product-price-tier {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: #6b7280;            /* tailwind slate-500 — muted, not pink */
+    white-space: nowrap;
+}
+
+/* Cluster of action buttons on the right side of the product footer */
+.product-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* "Shop" pill : same chassis as cabinet-icon-btn but rose-tinted */
+.cabinet-icon-btn.shop-btn {
+    background: var(--aura-rose);
+    color: white;
+    border-color: var(--aura-rose);
+    text-decoration: none;
+}
+.cabinet-icon-btn.shop-btn:hover {
+    background: #C2185B;
+    border-color: #C2185B;
+    transform: scale(1.08);
+}
+.cabinet-icon-btn.shop-btn svg { display: block; }
+.where-to-buy {
+    background: var(--aura-rose);
+    color: white;
+    border-radius: 9999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.where-to-buy:hover { background: #C2185B; }
+
+/* ----------------------------------------------------------------------------
+   Cabinet icon buttons (Owned + Favorite toggles inside product cards)
+---------------------------------------------------------------------------- */
+.cabinet-icon-btn {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(248, 200, 220, 0.7);
+    background: white;
+    color: rgba(61, 44, 46, 0.4);
+    font-size: 1rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all .15s;
+}
+.cabinet-icon-btn:hover {
+    border-color: var(--aura-rose);
+    color: var(--aura-rose);
+    transform: scale(1.05);
+}
+.cabinet-icon-btn.is-owned {
+    background: var(--aura-rose);
+    color: white;
+    border-color: var(--aura-rose);
+}
+.cabinet-icon-btn.is-fav {
+    background: #FFE4EC;
+    color: var(--aura-rose);
+    border-color: var(--aura-rose);
+}
+
+/* Expiry status colours used inside product cards in the Cabinet view */
+.expiry-healthy { color: #059669; font-weight: 500; }
+.expiry-yellow  { color: #D97706; font-weight: 500; }
+.expiry-red     { color: #E11D48; font-weight: 600; }
+.expiry-neutral { color: rgba(61,44,46,0.55); }
+
+/* ----------------------------------------------------------------------------
+   Aura mini-modal (used to capture an expiry date when adding to "Owned")
+---------------------------------------------------------------------------- */
+.aura-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(61, 44, 46, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: grid;
+    place-items: center;
+    z-index: 100;
+    animation: toastIn .2s ease;
+    padding: 1rem;
+}
+.aura-modal {
+    background: white;
+    border-radius: 1.25rem;
+    border: 1px solid rgba(248, 200, 220, 0.6);
+    padding: 1.5rem 1.6rem;
+    box-shadow: 0 24px 48px -16px rgba(233, 30, 99, 0.35);
+    width: 100%;
+    max-width: 360px;
+}
+.aura-modal-input {
+    width: 100%;
+    border: 1px solid rgba(248, 200, 220, 0.7);
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--aura-char);
+    transition: border-color .15s, box-shadow .15s;
+}
+.aura-modal-input:focus {
+    outline: none;
+    border-color: var(--aura-rose);
+    box-shadow: var(--shadow-glow);
+}
+
+/* ----------------------------------------------------------------------------
+   KPI strip on admin
+---------------------------------------------------------------------------- */
+.kpi-card {
+    background: white;
+    border: 1px solid rgba(248,200,220,0.5);
+    border-radius: 1rem;
+    padding: 1rem 1.2rem;
+    box-shadow: var(--shadow-soft);
+}
+.kpi-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.18em; color: rgba(61,44,46,0.6); }
+.kpi-value { font-family: 'Playfair Display', serif; font-size: 2.1rem; font-weight: 700; color: var(--aura-rose); margin-top: 0.2rem; }
+.kpi-sub   { font-size: 0.7rem; color: rgba(61,44,46,0.55); }
+.kpi-card-alert { border-color: rgba(244,63,94,0.4); background: linear-gradient(135deg, #FFF1F2, white); }
+.kpi-card-alert .kpi-value { color: #E11D48; }
+
+.legend-dot {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    margin: 0 0.25rem 0 0.6rem;
+}
+
+/* ----------------------------------------------------------------------------
+   Tables (request inbox + catalog manager)
+---------------------------------------------------------------------------- */
+table th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.13em; color: rgba(61,44,46,0.7); font-weight: 600; }
+table tbody tr { border-top: 1px solid rgba(248,200,220,0.45); }
+table tbody tr:hover { background: rgba(252,228,236,0.35); }
+table td { padding: 0.85rem 1rem; vertical-align: top; }
+.status-pill {
+    display: inline-block;
+    padding: 0.18rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+.status-pill.pending  { background: #FEF3C7; color: #92400E; }
+.status-pill.approved { background: #D1FAE5; color: #065F46; }
+.status-pill.rejected { background: #FEE2E2; color: #991B1B; }
+
+/* ----------------------------------------------------------------------------
+   Aura Wisdom cards  (premium recipe cards)
+   ----------------------------------------------------------------------------
+   A soft pink → lavender gradient background, a gradient-painted border
+   (drawn via a pseudo-element + mask) and a slow ambient glow give each tip
+   the editorial, magazine-quality feel of a wellness recipe card.
+---------------------------------------------------------------------------- */
+.wisdom-card {
+    position: relative;
+    border-radius: 1.4rem;
+    padding: 1.6rem 1.6rem 1.4rem;
+    background:
+        linear-gradient(155deg,
+            rgba(255, 248, 251, 0.95) 0%,
+            rgba(252, 228, 236, 0.95) 50%,
+            rgba(237, 233, 254, 0.85) 100%);
+    box-shadow:
+        0 18px 36px -22px rgba(233, 30, 99, 0.35),
+        0 6px 14px -10px rgba(196, 181, 253, 0.4);
+    overflow: hidden;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.wisdom-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 24px 48px -22px rgba(233, 30, 99, 0.4),
+        0 8px 18px -10px rgba(196, 181, 253, 0.5);
+}
+/* Painted gradient border using the mask-composite trick */
+.wisdom-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: linear-gradient(135deg,
+        rgba(233, 30, 99, 0.55),
+        rgba(196, 181, 253, 0.55) 60%,
+        rgba(248, 200, 220, 0.5));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events: none;
+}
+/* Subtle decorative monogram in the top-right corner */
+.wisdom-card::after {
+    content: "Aura";
+    position: absolute;
+    top: 0.85rem;
+    right: 1.2rem;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(233, 30, 99, 0.35);
+    pointer-events: none;
+}
+
+.wisdom-icon {
+    position: relative;
+    z-index: 1;
+    font-size: 1.7rem;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FFFFFF 0%, var(--aura-blush) 100%);
+    display: grid;
+    place-items: center;
+    margin-bottom: 0.85rem;
+    box-shadow:
+        inset 0 0 0 1px rgba(233, 30, 99, 0.12),
+        0 6px 14px -6px rgba(233, 30, 99, 0.25);
+}
+.wisdom-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--aura-char);
+    line-height: 1.2;
+    position: relative;
+    z-index: 1;
+}
+.wisdom-body {
+    font-size: 0.9rem;
+    color: rgba(61, 44, 46, 0.78);
+    margin-top: 0.55rem;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+}
+.wisdom-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+/* ----------------------------------------------------------------------------
+   Toasts
+---------------------------------------------------------------------------- */
+.toast {
+    background: white;
+    border-radius: 0.9rem;
+    box-shadow: 0 12px 30px -10px rgba(0,0,0,0.15);
+    padding: 0.7rem 1.1rem;
+    border-left: 4px solid var(--aura-rose);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--aura-char);
+    animation: toastIn .3s ease;
+    min-width: 220px;
+    max-width: 320px;
+}
+.toast.success { border-left-color: #10B981; }
+.toast.error   { border-left-color: #EF4444; }
+.toast.info    { border-left-color: var(--aura-rose); }
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ----------------------------------------------------------------------------
+   Misc
+---------------------------------------------------------------------------- */
+.empty-state {
+    padding: 2rem;
+    text-align: center;
+    color: rgba(61,44,46,0.55);
+    font-size: 0.88rem;
+    font-style: italic;
+}
+
+/* ----------------------------------------------------------------------------
+   Today's Routine — Smart Suggestions
+   Each step card displays one product picked by the routine engine.
+   Coloured top border + badge identify the source (owned / fav / general).
+---------------------------------------------------------------------------- */
+.routine-step {
+    background: white;
+    border-radius: 1rem;
+    padding: 1rem 1rem 1.1rem;
+    border: 1px solid rgba(248, 200, 220, 0.55);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    position: relative;
+    overflow: hidden;
+}
+.routine-step::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: var(--aura-pink);
+}
+.routine-source-owned::before   { background: linear-gradient(90deg, #34D399, #10B981); }
+.routine-source-fav::before     { background: linear-gradient(90deg, #F472B6, var(--aura-rose)); }
+.routine-source-general::before { background: linear-gradient(90deg, var(--aura-pink), #F8C8DC); }
+
+.routine-step-header {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+.routine-step-num {
+    background: var(--aura-blush);
+    color: var(--aura-rose);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 0.55rem;
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+}
+.routine-step-cat {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: rgba(61, 44, 46, 0.7);
+}
+
+.routine-step-image {
+    aspect-ratio: 1 / 1;
+    background: linear-gradient(160deg, var(--aura-blush), white);
+    border-radius: 0.75rem;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(248, 200, 220, 0.45);
+}
+.routine-step-image .image-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: rgba(233, 30, 99, 0.5);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    z-index: 0;
+}
+.routine-step-image img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 0.6rem;
+}
+
+.routine-step-brand {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--aura-rose);
+    font-weight: 600;
+}
+.routine-step-name {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    margin-top: 0.1rem;
+}
+
+.routine-source-badge {
+    display: inline-block;
+    align-self: flex-start;
+    margin-top: 0.4rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+.routine-source-badge.owned   { background: #D1FAE5; color: #065F46; }
+.routine-source-badge.fav     { background: #FCE7F3; color: #9D174D; }
+.routine-source-badge.general { background: rgba(248, 200, 220, 0.5); color: var(--aura-rose); }
+
+/* Print-friendly (in case the professor prints the page) */
+@media print {
+    .aura-nav, .aura-btn-primary, .aura-btn-ghost, .filter-chip, button { display: none !important; }
+    body { background: white; }
+    .aura-card { box-shadow: none; border-color: #e5e7eb; }
+}
+
+/* Mobile tweaks */
+@media (max-width: 640px) {
+    .kpi-value { font-size: 1.6rem; }
+    .health-pct { font-size: 1.25rem; }
+}

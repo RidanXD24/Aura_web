@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  AURA HAIR CARE  -  User Dashboard
+  File:  dashboard.html
+  ----------------------------------------------------------------------------
+  This is the page logged-in *normal users* see. It contains six modules:
+
+    1. Hero greeting (name + hair type avatar)
+    2. Dyson Tool Health  (live % calculated using 0.15% per use)
+            -> Yellow warning at <= 50%
+            -> Red urgent alert at <= 20%
+    3. Aura Approved Catalog  (closed database, filtered by hair type)
+            -> Each card has a "Where to Buy" external store button
+    4. Product Request Inbox  (form -> sends to admin for approval)
+    5. Aura Wisdom feed       (read-only health tips like Vitamin D / B12)
+    6. My Hair Profile chart  (Chart.js – hair-type distribution of all users)
+
+  Reuses : styles.css (theme), app.js (DB + handlers).
+  ============================================================================
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aura | My Dashboard</title>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23F8C8DC'/%3E%3Ctext x='50' y='62' font-size='40' text-anchor='middle' fill='white' font-family='serif'%3EA%3C/text%3E%3C/svg%3E" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        aura: {
+                            pink:   '#F8C8DC',
+                            blush:  '#FCE4EC',
+                            rose:   '#E91E63',
+                            cream:  '#FFF8FB',
+                            charcoal:'#3D2C2E'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans:  ['"Inter"', '"Segoe UI"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js for the analytics donut chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body data-page="user" class="min-h-screen bg-aura-cream font-sans text-aura-charcoal">
+
+    <!-- ====================================================================
+         TOP NAVIGATION  – logo on the left, profile + logout on the right
+         ==================================================================== -->
+    <header class="aura-nav">
+        <div class="flex items-center gap-3">
+            <img src="assets/images/AuraLogo.png" alt="Aura logo" class="aura-logo aura-logo-sm" />
+            <div class="leading-tight">
+                <h1 class="font-serif text-lg font-bold text-aura-rose">Aura</h1>
+                <p class="text-[10px] tracking-widest text-aura-charcoal/60 uppercase">User Dashboard</p>
+            </div>
+        </div>
+
+        <!-- Sticky in-page nav links: smooth scroll to each section -->
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+            <a href="#tools"    class="hover:text-aura-rose transition">Dyson Health</a>
+            <a href="#routine"  class="hover:text-aura-rose transition">Today's Routine</a>
+            <a href="#catalog"  class="hover:text-aura-rose transition">Catalog</a>
+            <a href="#cabinet"  class="hover:text-aura-rose transition">My Cabinet</a>
+            <a href="#request"  class="hover:text-aura-rose transition">Request Product</a>
+            <a href="#wisdom"   class="hover:text-aura-rose transition">Aura Wisdom</a>
+            <a href="#analytics" class="hover:text-aura-rose transition">Analytics</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+            <span id="navUserName" class="text-sm font-medium hidden sm:inline">—</span>
+            <button onclick="Aura.logout()" class="aura-btn-ghost">Logout</button>
+        </div>
+    </header>
+
+    <!-- ====================================================================
+         HERO  – personalized greeting + hair-type character mirror
+         ==================================================================== -->
+    <section class="max-w-7xl mx-auto px-6 pt-10 pb-6 grid md:grid-cols-3 gap-6 items-center">
+        <div class="md:col-span-2">
+            <p class="uppercase tracking-[0.3em] text-aura-rose text-xs font-semibold mb-2">
+                Welcome back
+            </p>
+            <h2 class="font-serif text-4xl font-bold leading-tight">
+                Hi <span id="heroName" class="text-aura-rose italic">friend</span>,
+                let's care for your <span id="heroHairType">hair</span>.
+            </h2>
+            <p class="mt-3 text-aura-charcoal/70 max-w-xl">
+                Below is your personalised dashboard. Watch your Dyson health,
+                browse Aura-Approved products tailored to you, and suggest new
+                items for our team to review.
+            </p>
+        </div>
+
+        <!--
+            CHARACTER MIRROR  – one of the 3 avatars is shown depending on the
+            user's saved hair type. Drop final art into <img> later.
+        -->
+        <div class="aura-card p-6 flex items-center gap-4">
+            <div id="userAvatar" class="character-art w-20 h-24 shrink-0">
+                <!-- filled by JS based on hairType -->
+            </div>
+            <div>
+                <p class="text-xs uppercase tracking-widest text-aura-charcoal/60">Your Aura</p>
+                <p id="userAvatarLabel" class="font-serif text-xl font-semibold">Curly</p>
+                <p class="text-xs text-aura-charcoal/60 mt-1">Routine engine ready</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION : Dyson Tool Health
+         Implements the algorithm:  health(%) = 100  -  uses * 0.15
+         Yellow alert when <= 50, Red urgent alert when <= 20
+         ==================================================================== -->
+    <section id="tools" class="max-w-7xl mx-auto px-6 py-6">
+        <div class="flex items-end justify-between mb-4">
+            <div>
+                <h3 class="font-serif text-2xl font-bold">Dyson Tool Health</h3>
+                <p class="text-sm text-aura-charcoal/60">
+                    Filter health drops <strong>0.15%</strong> per use. Tap "Used today" to log a session.
+                </p>
+            </div>
+        </div>
+
+        <!-- Filled dynamically by Aura.renderUserDysonHealth() -->
+        <div id="dysonGrid" class="grid sm:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION : Today's Routine — Smart Suggestions
+         The Routine Engine builds an ordered ritual using a STRICT priority:
+            1.  Products you OWN  (from users/{uid}/meta/cabinet.owned)
+            2.  Products you've FAVOURITED
+            3.  General Aura-Approved recommendation for your hair type
+         Each card displays a colour-coded badge so you can see at a glance
+         which step is sourced from your cabinet vs. an editorial pick.
+         ==================================================================== -->
+    <section id="routine" class="max-w-7xl mx-auto px-6 py-6">
+        <div class="flex items-end justify-between mb-4 flex-wrap gap-3">
+            <div>
+                <h3 class="font-serif text-2xl font-bold">Today's Routine ✨</h3>
+                <p class="text-sm text-aura-charcoal/60 max-w-xl">
+                    Built from your Aura Cabinet first, then your favourites, then editorial picks.
+                    Updates live every time you toggle <span class="text-aura-rose">♥</span> or <span class="text-aura-rose">✓</span> on a product.
+                </p>
+            </div>
+            <div class="flex gap-2 text-xs items-center">
+                <span class="legend-dot bg-emerald-500"></span> Owned
+                <span class="legend-dot bg-pink-400"></span> Favourite
+                <span class="legend-dot bg-aura-pink"></span> Aura suggests
+            </div>
+        </div>
+        <div id="routineGrid" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION : Aura Approved Catalog (filtered by user's hair type)
+         ==================================================================== -->
+    <section id="catalog" class="max-w-7xl mx-auto px-6 py-10">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+            <div>
+                <h3 class="font-serif text-2xl font-bold">Aura Approved · For You</h3>
+                <p class="text-sm text-aura-charcoal/60">
+                    Hand-picked products that match your hair type.
+                </p>
+            </div>
+
+            <!-- Category filter bar — values match the Flutter product DB. -->
+            <div class="flex gap-2 flex-wrap" id="catalogFilters">
+                <button class="filter-chip filter-chip-active" data-filter="all">All</button>
+                <button class="filter-chip" data-filter="Shampoo">Shampoo</button>
+                <button class="filter-chip" data-filter="Conditioner">Conditioner</button>
+                <button class="filter-chip" data-filter="Mask">Mask</button>
+                <button class="filter-chip" data-filter="Hair Oil">Hair Oil</button>
+                <button class="filter-chip" data-filter="Scalp Serum">Scalp Serum</button>
+                <button class="filter-chip" data-filter="Heat Protection">Heat Protect</button>
+                <button class="filter-chip" data-filter="Mousse">Mousse</button>
+                <button class="filter-chip" data-filter="Gel">Gel</button>
+            </div>
+        </div>
+
+        <!-- Product grid – populated by Aura.renderUserCatalog() -->
+        <div id="catalogGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION : My Aura Cabinet
+         Reads the same Firestore doc the Flutter app writes to:
+            users/{uid}/meta/cabinet  ->  { owned, fav, expiry_dates }
+         Tabs let the user switch between Owned (with expiry tracking) and
+         Favorites views.
+         ==================================================================== -->
+    <section id="cabinet" class="max-w-7xl mx-auto px-6 py-10">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+            <div>
+                <h3 class="font-serif text-2xl font-bold">My Aura Cabinet ✨</h3>
+                <p class="text-sm text-aura-charcoal/60">
+                    Your saved products – synced with the Aura mobile app in real time.
+                    Owned items show their expiry status so you never apply expired treatments.
+                </p>
+            </div>
+
+            <!-- Cabinet tabs : Owned | Favorites -->
+            <div class="flex gap-2 flex-wrap" id="cabinetTabs">
+                <button class="filter-chip filter-chip-active" data-tab="owned">Owned</button>
+                <button class="filter-chip" data-tab="fav">Favorites</button>
+            </div>
+        </div>
+
+        <!-- Cabinet grid – populated by Aura.renderCabinet() -->
+        <div id="cabinetGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION : Product Request Inbox  (user submits, admin approves)
+         ==================================================================== -->
+    <section id="request" class="max-w-7xl mx-auto px-6 py-10">
+        <div class="grid lg:grid-cols-2 gap-8 items-start">
+
+            <!-- The submission form -->
+            <div class="aura-card p-8">
+                <h3 class="font-serif text-2xl font-bold">Suggest a Product</h3>
+                <p class="text-sm text-aura-charcoal/60 mb-6">
+                    Know a holy-grail product? Send it to our editors and it might
+                    join the closed Aura Approved database.
+                </p>
+
+                <form id="requestForm" class="space-y-4" onsubmit="return Aura.submitProductRequest(event)">
+                    <label class="aura-field">
+                        <span>Product name *</span>
+                        <input name="productName" required maxlength="80" placeholder="e.g. Olaplex No. 7" />
+                    </label>
+                    <label class="aura-field">
+                        <span>Brand *</span>
+                        <input name="brand" required maxlength="40" placeholder="e.g. Olaplex" />
+                    </label>
+                    <label class="aura-field">
+                        <span>Category</span>
+                        <select name="category">
+                            <option value="shampoo">Shampoo</option>
+                            <option value="mask">Mask / Treatment</option>
+                            <option value="serum">Serum / Oil</option>
+                            <option value="heat">Heat Protectant</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </label>
+                    <label class="aura-field">
+                        <span>Why should we add it? *</span>
+                        <textarea name="reason" required rows="3" maxlength="300"
+                                  placeholder="Tell us how it helped your hair..."></textarea>
+                    </label>
+                    <label class="aura-field">
+                        <span>Link to official store (optional)</span>
+                        <input name="storeUrl" type="url" placeholder="https://..." />
+                    </label>
+                    <button type="submit" class="aura-btn-primary w-full">
+                        Send to Aura editors
+                    </button>
+                </form>
+            </div>
+
+            <!-- The user's own request history (status badges) -->
+            <div class="aura-card p-8">
+                <h3 class="font-serif text-2xl font-bold mb-4">My Requests</h3>
+                <div id="myRequestsList" class="space-y-3">
+                    <!-- filled by JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION : Aura Wisdom (read-only feed)
+         ==================================================================== -->
+    <section id="wisdom" class="max-w-7xl mx-auto px-6 py-10">
+        <h3 class="font-serif text-2xl font-bold mb-2">Aura Wisdom</h3>
+        <p class="text-sm text-aura-charcoal/60 mb-6">
+            Hair health starts from within. Refreshed by our editors weekly.
+        </p>
+        <div id="wisdomGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- filled by JS -->
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION : Analytics  – hair type distribution donut chart
+         ==================================================================== -->
+    <section id="analytics" class="max-w-7xl mx-auto px-6 py-10">
+        <div class="aura-card p-8">
+            <div class="grid lg:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold">Aura Community Pulse</h3>
+                    <p class="text-sm text-aura-charcoal/60 mt-1">
+                        See how your hair type compares with the rest of the Aura community.
+                        Numbers update live as new users sign up.
+                    </p>
+                    <ul id="analyticsLegend" class="mt-6 space-y-2 text-sm"></ul>
+                </div>
+                <div class="relative h-64">
+                    <canvas id="userHairChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-10 text-center text-xs text-aura-charcoal/60">
+        <p>© 2026 Aura Hair Care. User Portal.</p>
+    </footer>
+
+    <!-- Toast container -->
+    <div id="toastRoot" class="fixed bottom-6 right-6 space-y-2 z-50"></div>
+
+    <!-- Shared logic – ES module (Firebase v9 SDK imports inside) -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  AURA HAIR CARE  -  Admin & User Web Portal
+  File:  index.html      (Authentication Gateway)
+  ----------------------------------------------------------------------------
+  This page is the entry point of the entire web platform. It provides:
+    1. A Sign-In form (returning users)
+    2. A Sign-Up form (new users + hair type selection)
+    3. A "Forgot Password" mock dialog
+    4. Brand showcase placeholders for the 3 Aura AI characters
+       (Straight / Wavy / Curly) so the student can drop final art later.
+
+  TECHNOLOGIES (per project rubric):
+    -  HTML 5      : semantic structure (header, main, section, form, label...)
+    -  Tailwind CSS: utility-first styling loaded from CDN  (no build step)
+    -  Custom CSS  : styles.css for brand-specific luxury touches
+    -  Vanilla JS  : app.js handles validation + database calls
+    -  "Database"  : Mock Firestore-shaped store in localStorage
+                     (real Firebase v9 boilerplate is included but commented)
+  ============================================================================
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aura Hair Care | Sign In</title>
+
+    <!-- Favicon placeholder so the browser tab shows the brand circle -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23F8C8DC'/%3E%3Ctext x='50' y='62' font-size='40' text-anchor='middle' fill='white' font-family='serif'%3EA%3C/text%3E%3C/svg%3E" />
+
+    <!-- Tailwind CSS via CDN  (NO npm / build tools  required) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind theme extension – registers the Aura brand palette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        aura: {
+                            pink:   '#F8C8DC', // primary baby pink
+                            blush:  '#FCE4EC', // soft blush background
+                            rose:   '#E91E63', // accent rose for CTAs
+                            cream:  '#FFF8FB', // off-white cream
+                            charcoal:'#3D2C2E' // dark text  (warm, not pure black)
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans:  ['"Inter"', '"Segoe UI"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts – Playfair Display for luxury headings, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Custom brand stylesheet (gradients, shimmer, character cards) -->
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<!--
+  Body uses the Aura cream background + a subtle radial pink glow.
+  flex layout vertically centers the auth card on tall screens but lets
+  it scroll on small phones (mobile-first responsiveness).
+-->
+<body data-page="auth" class="min-h-screen bg-aura-cream font-sans text-aura-charcoal aura-bg-glow">
+
+    <!-- ====================================================================
+         SECTION 1 : Top Navigation Bar (real Aura logo + tagline)
+         ==================================================================== -->
+    <header class="w-full px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <!-- Real Aura logo, copied from the Flutter assets folder. -->
+            <img src="assets/images/AuraLogo.png" alt="Aura logo" class="aura-logo" />
+            <div class="leading-tight">
+                <h1 class="font-serif text-xl font-bold text-aura-rose">Aura</h1>
+                <p class="text-xs tracking-widest text-aura-charcoal/60 uppercase">Hair Care Portal</p>
+            </div>
+        </div>
+
+        <a href="#about" class="text-sm font-medium text-aura-rose hover:underline hidden sm:inline">
+            About the Project
+        </a>
+    </header>
+
+    <!-- ====================================================================
+         SECTION 2 : Two-column auth layout
+         Left  = brand storytelling + 3 AI character illustration slots
+         Right = the actual login / signup card
+         ==================================================================== -->
+    <main class="max-w-6xl mx-auto px-6 py-6 grid lg:grid-cols-2 gap-12 items-center">
+
+        <!-- ============= LEFT COLUMN : Brand Story ============= -->
+        <section class="space-y-8">
+            <div>
+                <p class="uppercase tracking-[0.3em] text-aura-rose text-xs font-semibold mb-3">
+                    Personalized Hair Wisdom
+                </p>
+                <h2 class="font-serif text-4xl md:text-5xl font-bold leading-tight">
+                    Welcome to your <span class="text-aura-rose italic">Aura</span>.
+                </h2>
+                <p class="mt-4 text-aura-charcoal/70 leading-relaxed max-w-md">
+                    A closed, hand-curated ecosystem for women who own Dyson tools.
+                    Sign in to explore your <em>Aura Approved</em> products, monitor your
+                    Airwrap &amp; Airstrait health, and follow daily rituals built for
+                    your unique hair type.
+                </p>
+            </div>
+
+            <!--
+                THREE HAIR-TYPE PHOTOGRAPHS
+                ----------------------------------------------------------
+                The natural-hair photos are copied directly from the
+                Flutter app's assets/images folder so the brand identity
+                is identical across mobile and web.
+            -->
+            <div class="grid grid-cols-3 gap-4">
+                <div class="character-card" data-type="straight">
+                    <div class="character-art">
+                        <img src="assets/images/straight_natural.jpg"
+                             alt="Straight hair"
+                             class="character-img"
+                             loading="lazy" />
+                    </div>
+                    <p class="character-label">Straight</p>
+                </div>
+
+                <div class="character-card" data-type="wavy">
+                    <div class="character-art">
+                        <img src="assets/images/wavy_natural.jpg"
+                             alt="Wavy hair"
+                             class="character-img"
+                             loading="lazy" />
+                    </div>
+                    <p class="character-label">Wavy</p>
+                </div>
+
+                <div class="character-card" data-type="curly">
+                    <div class="character-art">
+                        <img src="assets/images/curly_natural.jpg"
+                             alt="Curly hair"
+                             class="character-img"
+                             loading="lazy" />
+                    </div>
+                    <p class="character-label">Curly</p>
+                </div>
+            </div>
+
+            <!--
+                DYSON TOOLS PLACEHOLDER ROW – two more drop-in slots for the
+                official Airwrap & Airstrait illustrations.
+            -->
+            <div class="flex items-center gap-4 pt-4 border-t border-aura-pink/40">
+                <p class="text-xs uppercase tracking-widest text-aura-charcoal/60">
+                    Official tools tracked:
+                </p>
+                <div class="tool-chip">
+                    <span class="tool-dot"></span> Dyson Airwrap
+                </div>
+                <div class="tool-chip">
+                    <span class="tool-dot"></span> Dyson Airstrait
+                </div>
+            </div>
+        </section>
+
+        <!-- ============= RIGHT COLUMN : Auth Card ============= -->
+        <section class="aura-card p-8 md:p-10">
+
+            <!-- Tab switcher : Sign In  |  Sign Up -->
+            <div class="flex border-b border-aura-pink/40 mb-8">
+                <button
+                    id="tabSignIn"
+                    class="auth-tab auth-tab-active"
+                    onclick="switchAuthTab('signin')">
+                    Sign In
+                </button>
+                <button
+                    id="tabSignUp"
+                    class="auth-tab"
+                    onclick="switchAuthTab('signup')">
+                    Sign Up
+                </button>
+            </div>
+
+            <!-- ============== Sign-In Form ============== -->
+            <form id="signInForm" class="space-y-5" onsubmit="return handleSignIn(event)">
+                <h3 class="font-serif text-2xl font-semibold">Sign in to continue</h3>
+                <p class="text-sm text-aura-charcoal/60 -mt-3">
+                    Use your Aura credentials. Admins are routed automatically.
+                </p>
+
+                <label class="aura-field">
+                    <span>Email</span>
+                    <input type="email" name="email" required placeholder="you@aura.com" />
+                </label>
+
+                <label class="aura-field">
+                    <span>Password</span>
+                    <input type="password" name="password" required minlength="4" placeholder="••••••••" />
+                </label>
+
+                <div class="flex items-center justify-between text-sm">
+                    <label class="inline-flex items-center gap-2">
+                        <input type="checkbox" class="accent-aura-rose" /> Remember me
+                    </label>
+                    <button type="button" onclick="handleForgotPassword()" class="text-aura-rose hover:underline">
+                        Forgot password?
+                    </button>
+                </div>
+
+                <button type="submit" class="aura-btn-primary w-full">
+                    Enter the Aura
+                </button>
+
+                <!--
+                    Demo accounts helper.
+                    The "Seed demo accounts & data" button signs in as admin
+                    and force-writes 9 demo users (3 Straight, 3 Wavy, 3 Curly)
+                    directly to Firestore with hardcoded UIDs (demo_curly_1,
+                    demo_wavy_2, …). The demo users are chart/fleet fixtures
+                    only — they are NOT loginable Auth accounts. Sign in as
+                    admin to see the balanced Community Pulse.
+                -->
+                <div class="bg-aura-blush/60 rounded-xl p-4 text-xs leading-relaxed">
+                    <p class="font-semibold mb-1 text-aura-rose">Demo Account:</p>
+                    <p><strong>Admin :</strong> admin@aura.com  /  admin123</p>
+                    <p class="text-[11px] text-aura-charcoal/60 mt-2">
+                        Clicking <em>Seed demo accounts &amp; data</em> below also writes 9 demo
+                        users (3 Straight, 3 Wavy, 3 Curly) into Firestore so the Community
+                        Pulse chart and Admin Fleet Monitor have realistic, balanced data.
+                    </p>
+                    <button type="button"
+                            id="seedBtn"
+                            onclick="Aura.seedDemoData()"
+                            class="mt-3 w-full text-xs font-semibold py-2 rounded-full bg-white border border-aura-pink/70 text-aura-rose hover:bg-aura-pink/30 transition">
+                        Seed demo accounts &amp; data (one-time)
+                    </button>
+                </div>
+            </form>
+
+            <!-- ============== Sign-Up Form ============== -->
+            <form id="signUpForm" class="space-y-5 hidden" onsubmit="return handleSignUp(event)">
+                <h3 class="font-serif text-2xl font-semibold">Create your account</h3>
+                <p class="text-sm text-aura-charcoal/60 -mt-3">
+                    Tell us your hair type so we can curate your routine.
+                </p>
+
+                <label class="aura-field">
+                    <span>Full name</span>
+                    <input type="text" name="name" required placeholder="Your name" />
+                </label>
+
+                <label class="aura-field">
+                    <span>Email</span>
+                    <input type="email" name="email" required placeholder="you@aura.com" />
+                </label>
+
+                <label class="aura-field">
+                    <span>Password (min 4 chars)</span>
+                    <input type="password" name="password" required minlength="4" placeholder="••••••••" />
+                </label>
+
+                <!--
+                    Hair-type radio group.  Values use the SAME capitalization
+                    as the Flutter app ('Straight' / 'Wavy' / 'Curly') so the
+                    Firestore document is fully cross-compatible.
+                -->
+                <div>
+                    <p class="text-sm font-medium mb-2">Your hair type</p>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="hair-radio">
+                            <input type="radio" name="hair_type" value="Straight" required />
+                            <div class="hair-radio-box">
+                                <span class="text-2xl">〰️</span>
+                                <span>Straight</span>
+                            </div>
+                        </label>
+                        <label class="hair-radio">
+                            <input type="radio" name="hair_type" value="Wavy" />
+                            <div class="hair-radio-box">
+                                <span class="text-2xl">🌊</span>
+                                <span>Wavy</span>
+                            </div>
+                        </label>
+                        <label class="hair-radio">
+                            <input type="radio" name="hair_type" value="Curly" />
+                            <div class="hair-radio-box">
+                                <span class="text-2xl">🌀</span>
+                                <span>Curly</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!--
+                    Dyson inventory.  Flutter stores this as ONE field:
+                       dyson_device  =  'Airwrap' | 'Airstrait' | 'Both'
+                    so we use a radio group instead of checkboxes.
+                -->
+                <div>
+                    <p class="text-sm font-medium mb-2">Your Dyson inventory</p>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="hair-radio">
+                            <input type="radio" name="dyson_device" value="Airwrap" required />
+                            <div class="hair-radio-box">Airwrap</div>
+                        </label>
+                        <label class="hair-radio">
+                            <input type="radio" name="dyson_device" value="Airstrait" />
+                            <div class="hair-radio-box">Airstrait</div>
+                        </label>
+                        <label class="hair-radio">
+                            <input type="radio" name="dyson_device" value="Both" />
+                            <div class="hair-radio-box">Both</div>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="aura-btn-primary w-full">
+                    Create my Aura account
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <!-- ====================================================================
+         SECTION 3 : Footer
+         ==================================================================== -->
+    <footer id="about" class="mt-12 py-8 text-center text-xs text-aura-charcoal/60">
+        <p>© 2026 Aura Hair Care. Built for SWE - Internet Programming Project.</p>
+        <p class="mt-1">HTML 5 · Tailwind CSS · Vanilla JavaScript · Firestore-shaped Mock DB</p>
+    </footer>
+
+    <!-- Toast container – created by JS to push success / error pop-ups -->
+    <div id="toastRoot" class="fixed bottom-6 right-6 space-y-2 z-50"></div>
+
+    <!-- =====================================================================
+         JavaScript : load the shared app.js as an ES MODULE.
+         Loaded as a module because it imports the Firebase v9+ modular SDK
+         from gstatic.com. The page mode (auth | user | admin) is read from
+         the <body data-page="..."> attribute, so no inline boot call is
+         needed.
+         ===================================================================== -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
